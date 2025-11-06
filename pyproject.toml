@@ -1,0 +1,11 @@
+[project]
+name = "faqbot"
+version = "0.1.0"
+description = "Simple FAQ Telegram Bot"
+readme = "README.md"
+requires-python = ">=3.12"
+dependencies = [
+    "aiogram>=3.22.0",
+    "python-dotenv>=1.0.0",
+    "PyYAML>=6.0.0",
+]

@@ -1,0 +1,28 @@
+services:
+  faqbot:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: faqbot
+    restart: unless-stopped
+    environment:
+      # Переменные окружения из файла .env
+      - BOT_TOKEN=${BOT_TOKEN}
+      - ADMIN_IDS=${ADMIN_IDS}
+      - ADMIN_CHAT_ID=${ADMIN_CHAT_ID:-}
+      - DEBUG=${DEBUG:-False}
+    volumes:
+      - ./config.yaml:/app/config.yaml:ro
+      - ./forward_groups.json:/app/forward_groups.json
+      - ./logs:/app/logs
+    networks:
+      - botnet
+    logging:
+      driver: "json-file"
+      options:
+        max-size: "10m"
+        max-file: "3"
+
+networks:
+  botnet:
+    driver: bridge
