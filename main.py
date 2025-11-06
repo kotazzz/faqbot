@@ -301,8 +301,10 @@ class FAQBot:
     
     async def process_user_message_to_admin(self, message: types.Message, state: FSMContext):
         """Обработчик сообщения пользователя для админа"""
-        # Пересылаем сообщение во все группы
-        success = await self.message_handler.forward_user_message_to_groups(self.bot, message)
+        # Пересылаем сообщение в группы или админу
+        success = await self.message_handler.forward_user_message_to_groups(
+            self.bot, message, self.admin_id
+        )
         
         if success:
             confirmation_text = self.config.get_message('message_sent_confirmation')

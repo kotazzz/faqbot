@@ -8,8 +8,7 @@ services:
     environment:
       # Переменные окружения из файла .env
       - BOT_TOKEN=${BOT_TOKEN}
-      - ADMIN_IDS=${ADMIN_IDS}
-      - ADMIN_CHAT_ID=${ADMIN_CHAT_ID:-}
+      - ADMIN_ID=${ADMIN_ID}
       - DEBUG=${DEBUG:-False}
     volumes:
       - ./config.yaml:/app/config.yaml:ro

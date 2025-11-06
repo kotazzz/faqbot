@@ -21,18 +21,52 @@ class MessageHandler:
         self.config = config_manager
         self.keyboard = keyboard_manager
     
-    async def forward_user_message_to_groups(self, bot: Bot, message: Message) -> bool:
-        """Пересылает сообщение пользователя во все группы с дополнительной информацией"""
+    async def forward_user_message_to_groups(self, bot: Bot, message: Message, admin_id: int) -> bool:
+        """
+        Пересылает сообщение пользователя:
+        - Во все группы, если они добавлены
+        - Админу в ЛС, если групп нет
+        """
         try:
             user_id = message.from_user.id
             username = message.from_user.username or "Нет username"
             full_name = message.from_user.full_name or "Неизвестно"
             
             groups = self.config.get_forward_groups()
-            if not groups:
-                logger.warning("Нет групп для пересылки сообщений")
-                return False
             
+            # Если групп нет, пересылаем админу в ЛС
+            if not groups:
+                logger.info(f"Групп для пересылки не найдено, отправляем админу {admin_id}")
+                try:
+                    # Пересылаем оригинальное сообщение админу
+                    await bot.forward_message(
+                        chat_id=admin_id,
+                        from_chat_id=message.chat.id,
+                        message_id=message.message_id
+                    )
+                    
+                    # Отправляем информацию о пользователе с кнопкой "Ответить"
+                    info_text = self.config.get_admin_message(
+                        'user_info_template',
+                        full_name=full_name,
+                        username=username,
+                        user_id=user_id
+                    )
+                    
+                    await bot.send_message(
+                        admin_id,
+                        info_text,
+                        reply_markup=self.keyboard.get_reply_keyboard(user_id)
+                    )
+                    
+                    logger.info(f"Сообщение от пользователя {user_id} переслано админу {admin_id}")
+                    return True
+                    
+                except Exception as e:
+                    logger.error(f"Ошибка при пересылке админу {admin_id}: {e}")
+                    return False
+            
+            # Пересылаем во все группы
             success = False
             for group_id in groups:
                 try:
